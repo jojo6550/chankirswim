@@ -18,6 +18,23 @@
     jmd:           { name: 'JMD',         tone: '#009b3a', sw: 'linear-gradient(135deg,#000 0 34%,#009b3a 34% 66%,#fed100 66%)' },
     'pink-multi':  { name: 'Pink multi',  tone: '#d11a72', sw: 'linear-gradient(135deg,#1c1c1c 0 40%,#e2508a 40%)' },
   };
+  // Other words shoppers use for each colour and shape, so "red" finds crimson
+  const ALSO = {
+    crimson: 'red scarlet cherry ruby burgundy maroon wine',
+    grape: 'purple violet plum lilac lavender',
+    tangerine: 'orange coral',
+    'green-apple': 'green lime',
+    chocolate: 'brown dark',
+    coffee: 'brown tan beige nude mocha latte caramel',
+    pink: 'rose fuchsia magenta hot',
+    'pink-multi': 'print pattern multicolour multicolor',
+    white: 'ivory cream',
+    black: 'noir dark',
+    jmd: 'jamaica jamaican flag',
+    swimsuit: 'one piece onepiece monokini bathing suit',
+    bikini: 'two piece twopiece set',
+    coverup: 'cover up wrap sarong kimono',
+  };
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -28,6 +45,37 @@
   const colour = id => COLOURS[id] || { name: id, tone: '#273a4c' };
   const sw = id => colour(id).sw || colour(id).tone;
   const params = new URLSearchParams(location.search);
+
+  /* ---------- Stock ---------- */
+  // Rows of product,colour,XS,S,M,L,XL. A blank cell means not tracked (available); 0 means sold out.
+  // The owner edits assets/stock.csv on GitHub, or points STOCK_URL at a Google Sheet "Publish to web" CSV link.
+  const STOCK_URL = 'assets/stock.csv';
+  const STOCK_KEY = 'chankir-stock', STOCK_TTL = 5 * 60e3; // each visitor fetches at most once per 5 minutes
+  let stock = {};
+  const left = (id, c, size) => stock[`${id}/${c}`]?.[size]; // number, or undefined when untracked
+  const soldOut = (id, c) => SIZES.every(s => left(id, c, s) === 0);
+  function parseStock(csv) {
+    const [head, ...rows] = csv.trim().split(/\r?\n/).map(l => l.split(',').map(s => s.replace(/^"|"$/g, '').trim()));
+    const out = {};
+    rows.forEach(([id, c, ...qty]) => {
+      const sizes = {};
+      head.slice(2).forEach((s, n) => { if (SIZES.includes(s.toUpperCase()) && /^\d+$/.test(qty[n])) sizes[s.toUpperCase()] = +qty[n]; });
+      out[`${String(id).toLowerCase()}/${String(c).toLowerCase()}`] = sizes;
+    });
+    return out;
+  }
+  let fresh = false;
+  try { const c = JSON.parse(sessionStorage.getItem(STOCK_KEY)); if (c && Date.now() - c.t < STOCK_TTL) { stock = c.stock; fresh = true; } } catch {}
+  if (!fresh) {
+    fetch(STOCK_URL, { cache: 'no-cache' })
+      .then(r => r.ok ? r.text() : Promise.reject(r.status))
+      .then(csv => {
+        stock = parseStock(csv);
+        try { sessionStorage.setItem(STOCK_KEY, JSON.stringify({ t: Date.now(), stock })); } catch {}
+        document.dispatchEvent(new Event('chankir:stock'));
+      })
+      .catch(() => { /* stock unreachable: everything shows as available; orders are confirmed by email anyway */ });
+  }
 
   /* ---------- Bag (localStorage) ---------- */
   const KEY = 'chankir-bag';
@@ -41,10 +89,13 @@
   const count = () => bag.reduce((n, i) => n + i.qty, 0);
   const total = () => bag.reduce((n, i) => n + i.qty * product(i.id).price, 0);
 
+  // Returns false when the bag already holds every one in stock
   function addToBag(id, c, size) {
     const hit = bag.find(i => i.id === id && i.colour === c && i.size === size);
-    hit ? hit.qty = Math.min(99, hit.qty + 1) : bag.push({ id, colour: c, size, qty: 1 });
+    if ((hit?.qty || 0) >= (left(id, c, size) ?? 99)) return false;
+    hit ? hit.qty++ : bag.push({ id, colour: c, size, qty: 1 });
     save();
+    return true;
   }
 
   const drawer = document.createElement('dialog');
@@ -90,8 +141,9 @@
   drawer.addEventListener('click', e => {
     const q = e.target.closest('[data-qty]'), r = e.target.closest('[data-remove]');
     if (q) {
-      const i = bag[+q.dataset.qty];
-      i.qty = Math.min(99, i.qty + +q.dataset.d);
+      const i = bag[+q.dataset.qty], max = Math.min(99, left(i.id, i.colour, i.size) ?? 99);
+      if (+q.dataset.d > 0 && i.qty >= max) return say(`Only ${max} in stock`);
+      i.qty = Math.min(max, i.qty + +q.dataset.d);
       if (i.qty < 1) bag.splice(+q.dataset.qty, 1);
       save();
     } else if (r) { bag.splice(+r.dataset.remove, 1); save(); }
@@ -149,9 +201,9 @@
   /* ---------- Product cards ---------- */
   function card(p, colourId) {
     const v = variant(p, colourId);
-    return `<article class="card" style="--tone:${colour(v.id).tone}">
+    return `<article class="card${soldOut(p.id, v.id) ? ' is-sold' : ''}" style="--tone:${colour(v.id).tone}">
       <a class="card-link" href="product.html?id=${p.id}&colour=${v.id}">
-        <div class="card-media"><img src="${v.img}" alt="${esc(p.name)} in ${esc(colour(v.id).name)}" width="1000" height="1000" loading="lazy">
+        <div class="card-media"><span class="card-badge">Sold out</span><img src="${v.img}" alt="${esc(p.name)} in ${esc(colour(v.id).name)}" width="1000" height="1000" loading="lazy">
         <span class="card-cta" aria-hidden="true">Choose your size</span></div>
         <h3 class="card-name">${esc(p.name)}</h3>
       </a>
@@ -168,6 +220,7 @@
     if (!s) return;
     const el = s.closest('.card'), p = product(s.dataset.id), v = variant(p, s.dataset.colour);
     el.style.setProperty('--tone', colour(v.id).tone);
+    el.classList.toggle('is-sold', soldOut(p.id, v.id));
     const img = $('img', el);
     img.src = v.img; img.alt = `${p.name} in ${colour(v.id).name}`;
     $('.card-link', el).href = `product.html?id=${p.id}&colour=${v.id}`;
@@ -179,6 +232,34 @@
     el.style.setProperty('--sw', sw(c));
     el.textContent = colour(c).name;
     el.classList.toggle('is-light', !!colour(c).light);
+  });
+
+  /* ---------- Search engine tags for pages that change with the URL ---------- */
+  const SITE = 'https://chankir.com';
+  function seo(desc, path, data) {
+    const head = document.head, tag = (sel, html) => $(sel, head) || (head.insertAdjacentHTML('beforeend', html), $(sel, head));
+    $('meta[name="description"]').content = desc;
+    $('meta[property="og:description"]').content = desc;
+    $('meta[property="og:title"]').content = document.title;
+    tag('link[rel="canonical"]', '<link rel="canonical">').href = `${SITE}/${path}`;
+    tag('meta[property="og:url"]', '<meta property="og:url">').content = `${SITE}/${path}`;
+    if (data) tag('script[data-ld]', '<script type="application/ld+json" data-ld></script>').textContent = JSON.stringify(data);
+  }
+
+  /* ---------- Reload keeps scroll position, including sideways rows ---------- */
+  const POS = 'chankir-pos';
+  addEventListener('pagehide', () => {
+    try { sessionStorage.setItem(POS, JSON.stringify({ url: location.href, y: scrollY, rows: $$('.row').map(r => r.scrollLeft) })); } catch {}
+  });
+  // Microtask runs once this script finishes, so the page below has rendered its cards
+  queueMicrotask(() => {
+    if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') return;
+    try {
+      const pos = JSON.parse(sessionStorage.getItem(POS));
+      if (pos?.url !== location.href) return;
+      scrollTo({ top: pos.y, behavior: 'instant' });
+      $$('.row').forEach((r, n) => r.scrollTo({ left: pos.rows[n] || 0, behavior: 'instant' }));
+    } catch {}
   });
 
   /* ---------- Pages ---------- */
@@ -194,14 +275,22 @@
         return card(p, v.id);
       }).join('');
     };
-    $$('[data-row]').forEach(el => { el.innerHTML = spread(el.dataset.row); });
+    const rows = () => $$('[data-row]').forEach(el => { el.innerHTML = spread(el.dataset.row); });
+    rows();
+    document.addEventListener('chankir:stock', rows);
   }
 
   if (page === 'shop') {
     const state = { type: TYPES[params.get('type')] ? params.get('type') : 'all', colour: COLOURS[params.get('colour')] ? params.get('colour') : '', q: (params.get('q') || '').trim().slice(0, 60) };
-    // Search matches style name, shape or colour name, every word must hit
-    const matches = p => state.q.toLowerCase().split(/\s+/).filter(Boolean).every(w =>
-      `${p.name} ${TYPES[p.type]} ${PLURAL[p.type]} ${p.colours.map(c => colour(c.id).name).join(' ')}`.toLowerCase().includes(w));
+    // Every search word must start a word in the style's name, shape, colours or their ALSO words; "reds" also tries "red"
+    const words = s => s.toLowerCase().split(/[\s-]+/).filter(Boolean);
+    const matches = p => {
+      const hay = words(`${p.name} ${TYPES[p.type]} ${PLURAL[p.type]} ${ALSO[p.type]} ${p.colours.map(c => `${colour(c.id).name} ${ALSO[c.id] || ''}`).join(' ')}`);
+      return words(state.q).every(w => {
+        const stem = w.length > 3 ? w.replace(/e?s$/, '') : w;
+        return hay.some(h => h.startsWith(w) || h.startsWith(stem));
+      });
+    };
     const grid = $('[data-grid]'), countEl = $('[data-count]'), colourBox = $('[data-colour-filter]'), head = $('[data-shop-title]');
     colourBox.innerHTML = Object.keys(COLOURS).map(c => `<li><button type="button" class="swatch swatch-lg" style="--sw:${sw(c)}" data-filter-colour="${c}" aria-label="${esc(colour(c).name)}" title="${esc(colour(c).name)}"></button></li>`).join('');
 
@@ -220,6 +309,9 @@
       if (state.colour) q.set('colour', state.colour);
       if (state.q) q.set('q', state.q);
       history.replaceState(null, '', q.size ? `?${q}` : location.pathname);
+      q.delete('q'); // search results all point search engines at the unfiltered page
+      seo(`${typeName}${state.colour ? ` in ${colour(state.colour).name.toLowerCase()}` : ''} from Chankir. ${list.length} ${list.length === 1 ? 'style' : 'styles'} in sizes XS to XL.`,
+        `shop.html${q.size ? `?${q}` : ''}`);
     }
     document.addEventListener('click', e => {
       const t = e.target.closest('[data-filter-type]'), c = e.target.closest('[data-filter-colour]');
@@ -229,6 +321,12 @@
       else return;
       render();
     });
+    // Live search: filters once typing pauses for 300ms, not on every keystroke
+    let typing;
+    const search = () => { clearTimeout(typing); state.q = searchInput.value.trim().slice(0, 60); render(); };
+    searchInput?.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(search, 300); });
+    searchInput?.form.addEventListener('submit', e => { e.preventDefault(); search(); });
+    document.addEventListener('chankir:stock', render);
     render();
   }
 
@@ -274,19 +372,38 @@
       $$('[data-colour-name]').forEach(el => { el.textContent = colour(v.id).name; });
       document.title = `${p.name} in ${colour(v.id).name} | Chankir`;
       history.replaceState(null, '', `?id=${p.id}&colour=${v.id}`);
+      $$('[name="size"]', root).forEach(i => {
+        const n = left(p.id, v.id, i.value);
+        i.disabled = n === 0;
+        if (i.disabled) i.checked = false;
+        i.parentElement.title = n === 0 ? 'Sold out' : n <= 3 ? `Only ${n} left` : '';
+      });
+      const btn = $('[data-add] [type="submit"]', root);
+      btn.disabled = soldOut(p.id, v.id);
+      btn.textContent = btn.disabled ? 'Sold out' : 'Add to bag';
+      // Every colour of a style shares one search listing
+      const names = p.colours.map(c => colour(c.id).name.toLowerCase());
+      seo(`${p.name} ${TYPES[p.type].toLowerCase()} from Chankir in ${names.join(', ')}. Sizes XS to XL, ${money(p.price)}.`, `product.html?id=${p.id}`, {
+        '@context': 'https://schema.org', '@type': 'Product', name: p.name, category: TYPES[p.type], color: names.join(', '),
+        brand: { '@type': 'Brand', name: 'Chankir' },
+        image: p.colours.map(c => `${SITE}/${c.img}`),
+        offers: { '@type': 'Offer', url: `${SITE}/product.html?id=${p.id}`, price: p.price, priceCurrency: 'USD',
+          availability: `https://schema.org/${p.colours.every(c => soldOut(p.id, c.id)) ? 'OutOfStock' : 'InStock'}` },
+      });
       const more = PRODUCTS.filter(x => x.id !== p.id && x.colours.some(c => c.id === v.id)).slice(0, 4);
       $('[data-more-title]').textContent = `More in ${colour(v.id).name.toLowerCase()}`;
       $('[data-more]').innerHTML = more.map(x => card(x, v.id)).join('');
       $('[data-more-section]').hidden = !more.length;
     }
     setColour(v.id);
+    document.addEventListener('chankir:stock', () => setColour(v.id));
     const form = $('[data-add]'), err = $('[data-error]');
     form.addEventListener('change', e => { if (e.target.name === 'colour') setColour(e.target.value); if (e.target.name === 'size') err.textContent = ''; });
     form.addEventListener('submit', e => {
       e.preventDefault();
       const size = form.elements.size.value;
       if (!size) { err.textContent = 'Choose a size first.'; form.querySelector('input[name="size"]').focus(); return; }
-      addToBag(p.id, v.id, size);
+      if (!addToBag(p.id, v.id, size)) { err.textContent = `Only ${left(p.id, v.id, size)} left in size ${size}, and they're all in your bag.`; return; }
       say(`Added ${p.name} in ${colour(v.id).name}, size ${size}`);
     });
   }

@@ -1,6 +1,23 @@
 # Writes every .html page with the shared header and footer. Run: python -I scripts/build_pages.py
-import os
+import os, json, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = 'https://chankir.com'  # matches CNAME
+# Paste each full profile URL to link it in the footer and in Google's brand data. Blank ones are left out.
+SOCIALS = {
+ 'Instagram': '',
+ 'TikTok': '',
+ 'Facebook': '',
+ 'Pinterest': '',
+}
+LINKED = {k: v for k, v in SOCIALS.items() if v}
+ORG = json.dumps({
+ '@context': 'https://schema.org',
+ '@graph': [
+  {'@type': 'Organization', '@id': f'{SITE}/#org', 'name': 'Chankir', 'url': f'{SITE}/', 'logo': f'{SITE}/assets/img/chankir-logo.png',
+   'email': 'hello@chankir.com', 'sameAs': list(LINKED.values())},
+  {'@type': 'WebSite', 'name': 'Chankir', 'url': f'{SITE}/', 'publisher': {'@id': f'{SITE}/#org'},
+   'potentialAction': {'@type': 'SearchAction', 'target': f'{SITE}/shop.html?q={{search_term_string}}', 'query-input': 'required name=search_term_string'}},
+ ]}, indent=1)
 
 ICON = {
  'search': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
@@ -27,21 +44,35 @@ def nav(current):
     return '\n'.join(out)
 
 def page(fname, key, title, desc, body, current=None):
+    url = f'{SITE}/' if fname == 'index.html' else f'{SITE}/{fname}'
+    # Shop and product pages change with ?type= / ?id=, so main.js writes their canonical and og:url
+    canon = '' if key in ('shop', 'product') else f'\n  <link rel="canonical" href="{url}">\n  <meta property="og:url" content="{url}">'
+    ld = f'\n  <script type="application/ld+json">\n{ORG}\n  </script>' if key == 'home' else ''
+    follow = ''.join(f'\n            <li><a href="{u}" rel="me noopener" target="_blank">{n}</a></li>' for n, u in LINKED.items())
+    follow = f'''
+        <div>
+          <h3>Follow</h3>
+          <ul>{follow}
+          </ul>
+        </div>''' if LINKED else ''
     html = f'''<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
-  <meta name="description" content="{desc}">
+  <meta name="description" content="{desc}">{canon}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Chankir">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{desc}">
-  <meta property="og:image" content="assets/img/products/aria-grape.jpg">
-  <meta name="theme-color" content="#273a4c">
+  <meta property="og:image" content="{SITE}/assets/img/products/aria-grape.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#273a4c">{ld}
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Manrope:wght@400..800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..800,0..100;1,9..144,300..800,0..100&family=Manrope:wght@400..800&display=swap">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-page="{key}">
@@ -111,7 +142,7 @@ def page(fname, key, title, desc, body, current=None):
             <li><a href="about.html">About</a></li>
             <li><a href="mailto:hello@chankir.com">hello@chankir.com</a></li>
           </ul>
-        </div>
+        </div>{follow}
       </div>
       <p class="footer-base">&copy; 2026 Chankir</p>
     </div>
@@ -332,4 +363,17 @@ page('contact.html', 'contact', 'Contact | Chankir', 'Get in touch with Chankir 
         </div>
       </div>
     </div>''')
-print('pages written')
+
+# Sitemap: every page, shop category and colour, and each style's product page
+js = open(os.path.join(ROOT, 'assets', 'js', 'products.js'), encoding='utf8').read()
+products = json.loads(re.search(r'=\s*(\[.*\]);', js, re.S).group(1))
+colours = sorted({c['id'] for p in products for c in p['colours']})
+paths = ['', 'shop.html', 'size-guide.html', 'about.html', 'contact.html']
+paths += [f'shop.html?type={t}' for t in ('swimsuit', 'bikini', 'coverup')]
+paths += [f'shop.html?colour={c}' for c in colours]
+paths += [f'product.html?id={p["id"]}' for p in products]
+urls = '\n'.join(f'  <url><loc>{SITE}/{p.replace("&", "&amp;")}</loc></url>' for p in paths)
+open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf8').write(
+ f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n')
+open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf8').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
+print('pages, sitemap.xml and robots.txt written')

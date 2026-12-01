@@ -1,0 +1,163 @@
+<title>Chankir Site Walkthrough</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a quiet, polished hand-over to a fashion client
+   IDEA a lookbook: each page of the store laid out like a spread, picture large, note beside it
+   PICTURE the real screenshots, framed as a browser window and phones
+   COLOUR the brand's own cream ground, navy ink, sand accent
+   TYPE Bodoni Moda display + Manrope text, same as the site
+   LAYOUT laptop: note column left, framed screen right; phone: note then screen, stacked */
+:root{color-scheme:light;--cream:#f7f1e7;--deep:#eee3d1;--shell:#fffcf7;--sand:#da9f67;--sand-d:#a86c38;--ink:#273a4c;--soft:#5d6b78;--line:#e3d7c4}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--cream);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:500;line-height:1.08;letter-spacing:-.01em;margin:0}
+p{margin:0}
+a{color:inherit}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--ink);color:var(--shell);padding-bottom:0}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.brand{display:flex;align-items:center;gap:12px;font:600 14px Manrope,sans-serif;color:var(--sand)}
+.brand img{height:34px;width:auto;background:var(--shell);padding:4px 8px;border-radius:6px}
+.top h1{font-size:clamp(36px,5.4vw,60px);max-width:14ch}
+.lede{color:#d9dfe5;max-width:60ch;font-size:17px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.toc a{border:1px solid #4b5f72;border-radius:99px;padding:7px 14px;font-size:14px;text-decoration:none;color:var(--shell)}
+.toc a:hover,.toc a:focus-visible{background:var(--sand);border-color:var(--sand);color:var(--ink)}
+.hero-shot{margin-top:12px;transform:translateY(48px)}
+.after-hero{padding-top:calc(48px + clamp(32px,5vw,72px))}
+.browser{background:var(--shell);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(39,58,76,.45)}
+.bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:var(--deep);border-bottom:1px solid var(--line)}
+.bar i{width:10px;height:10px;border-radius:50%;background:#d6c8b2}
+.bar span{margin-left:10px;flex:1;background:var(--shell);border-radius:99px;padding:3px 12px;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.view{display:block;width:100%}
+.scrollbox{max-height:min(78vh,720px);overflow-y:auto;overscroll-behavior:contain}
+.scrollbox img,.browser>img{display:block;width:100%;height:auto}
+.hint{font-size:13px;color:var(--soft);margin-top:8px}
+.group{border-top:1px solid var(--line)}
+.group-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-bottom:clamp(24px,4vw,48px)}
+.group-head h2{font-size:clamp(30px,4vw,44px)}
+.group-head p{color:var(--soft);max-width:52ch}
+.step{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-bottom:clamp(40px,6vw,88px);scroll-margin-top:16px}
+.note h3{font-size:clamp(24px,2.6vw,32px);margin-bottom:12px}
+.note p{color:var(--soft)}
+.note ul{margin:14px 0 0;padding-left:18px;color:var(--ink)}
+.note li{margin-bottom:6px}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--sand-d);margin-bottom:8px}
+@media(min-width:900px){
+ .step{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;align-items:start}
+ .note{position:sticky;top:24px}
+}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px}
+.phone figure{margin:0}
+.device{background:#1d2a37;border-radius:34px;padding:10px;box-shadow:0 18px 40px -24px rgba(39,58,76,.55);max-width:300px;margin:0 auto}
+.device .scrollbox{border-radius:26px;max-height:560px;background:var(--shell)}
+.phone figcaption{max-width:300px;margin:16px auto 0}
+.phone h3{font-size:22px;margin-bottom:6px}
+.phone p{color:var(--soft);font-size:15px}
+.close{background:var(--deep)}
+.close .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.close h2{font-size:clamp(28px,3.4vw,40px);max-width:20ch}
+.close ul{margin:0;padding-left:18px}
+.close li{margin-bottom:8px}
+.small{font-size:13px;color:var(--soft)}
+@media(min-width:900px){.close .wrap{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}}
+</style>
+
+<header class="band top">
+ <div class="wrap">
+  <div class="brand"><img src="chankir-logo.png" alt="Chankir">Website walkthrough</div>
+  <h1>Your new Chankir storefront</h1>
+  <p class="lede">A tour of every page on desktop and on phone: how a customer finds a style, picks a colour and size, and sends you their order.</p>
+  <nav class="toc" aria-label="Jump to">
+   <a href="#home">Home</a><a href="#shop">Shop</a><a href="#product">Product</a><a href="#bag">Bag &amp; order</a><a href="#info">About, sizes, contact</a><a href="#mobile">On a phone</a>
+  </nav>
+  <div class="hero-shot browser"><div class="bar"><i></i><i></i><i></i><span>chankir.com</span></div><img src="01-home-hero.png" alt="Chankir home page, first screen on a laptop" width="1440" height="900"></div>
+ </div>
+</header>
+
+<section class="band after-hero" aria-labelledby="desk-h">
+ <div class="wrap">
+  <div class="group-head"><h2 id="desk-h">On a laptop</h2><p>Long pages sit in a scroll window: scroll inside each screenshot to see the whole page.</p></div>
+  <div id="steps"></div>
+ </div>
+</section>
+
+<section class="band group" id="mobile" aria-labelledby="mob-h">
+ <div class="wrap">
+  <div class="group-head"><h2 id="mob-h">On a phone</h2><p>The same store, rearranged for one thumb. Scroll inside each phone.</p></div>
+  <div class="phones" id="phones"></div>
+ </div>
+</section>
+
+<section class="band close">
+ <div class="wrap">
+  <h2>What happens when someone orders</h2>
+  <div>
+   <ul>
+    <li>The customer fills their bag and taps <b>Email my order</b>. Their email app opens with the styles, colours, sizes and subtotal already written out.</li>
+    <li>You reply to confirm stock and shipping, then take payment your usual way.</li>
+    <li>The bag is saved on the customer's own device, so it is still there when they come back.</li>
+    <li>A card checkout can be added later without changing the look of the store.</li>
+   </ul>
+   <p class="small" style="margin-top:16px">Prices shown are placeholders until you confirm them.</p>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const steps = [
+ {id:'home', tag:'Home page', title:'A first screen that sells the colours', img:'02-home-full.png', url:'chankir.com', h:4578,
+  text:'Customers land on the brand line and three styles in bright colourways, with one tap through to swimsuits or bikinis.',
+  points:['Rotating announcement bar for news like the JMD collection','Shop by category: swimsuits, bikinis, bandeaus, cover-ups, JMD','Swimsuit and bikini rows that slide sideways','Feature panels for the JMD collection and the Truth','Shop by colour, then a short brand story and footer']},
+ {id:'shop', tag:'Shop', title:'Every style, filtered in one tap', img:'03-shop.png', url:'chankir.com/shop',
+  text:'All 16 styles on one page. Filter by type or by colour, and the count updates as you go.',
+  points:['Type chips: swimsuits, bikinis, cover-ups','Colour dots across the top','Each card shows its price and every colour it comes in','Search from the header finds styles and colours']},
+ {id:'colour', tag:'Shop by colour', title:'Pick a colour first, if that is how you shop', img:'04-shop-colour-menu.png', url:'chankir.com/shop', h:900,
+  text:'The Shop by colour menu opens from the main navigation on every page, with all ten colourways including JMD.'},
+ {id:'product', tag:'Product page', title:'One style, every colour', img:'05-product.png', url:'chankir.com/product?id=aria',
+  text:'Large photo on the left; colour, size and Add to bag on the right. Choosing a colour swaps the photo straight away.',
+  points:['Colour swatches with the colour name','Sizes XS to XL, with a link to the size guide','A friendly prompt if no size is chosen','Description and more styles below']},
+ {id:'added', tag:'Add to bag', title:'Clear confirmation', img:'06-product-added.png', url:'chankir.com/product?id=aria', h:900,
+  text:'After Add to bag, a note confirms the style, colour and size, and the bag count in the header goes up.'},
+ {id:'bag', tag:'Bag', title:'The bag and the order email', img:'07-bag-drawer.png', url:'chankir.com/product?id=aria', h:900,
+  text:'The bag slides in from the right on any page. Customers change quantities or remove items, see the subtotal, and send the order by email.'},
+ {id:'info', tag:'About', title:'The Chankir story', img:'08-about.png', url:'chankir.com/about',
+  text:'A short page on who Chankir is and how the collection works: a tight set of shapes in a wide set of colours.'},
+ {id:'size', tag:'Size guide', title:'Size guide', img:'09-size-guide.png', url:'chankir.com/size-guide',
+  text:'Measurements for XS to XL and how to measure, linked from every product page.'},
+ {id:'contact', tag:'Contact', title:'Contact', img:'10-contact.png', url:'chankir.com/contact',
+  text:'A simple message form plus your email address, for sizing questions and order help.'},
+];
+const phones = [
+ {img:'12-mobile-home-full.png', title:'Home', text:'Search sits under the logo; the menu scrolls sideways.'},
+ {img:'13-mobile-shop.png', title:'Shop', text:'Two cards per row, filters on top.'},
+ {img:'14-mobile-product.png', title:'Product', text:'Photo first, then colour, size and Add to bag.'},
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('steps').innerHTML = steps.map(s => `
+ <article class="step" id="${s.id}">
+  <div class="note">
+   <span class="tag">${esc(s.tag)}</span>
+   <h3>${esc(s.title)}</h3>
+   <p>${esc(s.text)}</p>
+   ${s.points ? `<ul>${s.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+  </div>
+  <div>
+   <div class="browser"><div class="bar"><i></i><i></i><i></i><span>${esc(s.url)}</span></div>
+    ${s.h === 900 ? `<img src="${s.img}" alt="${esc(s.title)}" width="1440" height="900" loading="lazy">`
+      : `<div class="scrollbox" tabindex="0" aria-label="${esc(s.tag)} page, scrollable"><img src="${s.img}" alt="${esc(s.tag)} page, full length" loading="lazy"></div>`}
+   </div>
+   ${s.h === 900 ? '' : '<p class="hint">Scroll inside the window to see the full page.</p>'}
+  </div>
+ </article>`).join('');
+document.getElementById('phones').innerHTML = phones.map(p => `
+ <div class="phone"><figure>
+  <div class="device"><div class="scrollbox" tabindex="0" aria-label="${esc(p.title)} on a phone, scrollable"><img src="${p.img}" alt="${esc(p.title)} page on a phone" loading="lazy"></div></div>
+  <figcaption><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></figcaption>
+ </figure></div>`).join('');
+}
+</script>
