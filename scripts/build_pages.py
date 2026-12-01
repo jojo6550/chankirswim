@@ -50,9 +50,9 @@ def page(fname, key, title, desc, body, current=None):
     <div class="wrap announce-inner">
       <button type="button" data-announce="-1" aria-label="Previous announcement">&lsaquo;</button>
       <div class="announce-msgs" aria-live="polite">
-        <p class="is-on">New: the JMD collection in black, green and gold.<a href="shop.html?colour=jmd">Shop JMD</a></p>
-        <p>Between sizes? See how to measure in two minutes.<a href="size-guide.html">Size guide</a></p>
-        <p>Questions about an order? We reply by email.<a href="contact.html">Contact us</a></p>
+        <p class="is-on">New: the JMD collection.<a href="shop.html?colour=jmd">Shop JMD</a></p>
+        <p>Between sizes? Measure in two minutes.<a href="size-guide.html">Size guide</a></p>
+        <p>Questions about an order?<a href="contact.html">Contact us</a></p>
       </div>
       <button type="button" data-announce="1" aria-label="Next announcement">&rsaquo;</button>
     </div>
