@@ -1,0 +1,11 @@
+{
+  "name": "chankir",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

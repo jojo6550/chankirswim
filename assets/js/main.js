@@ -1,0 +1,312 @@
+/* Chankir storefront: catalogue helpers, bag, and per-page behaviour. */
+(() => {
+  const PRODUCTS = window.CHANKIR_PRODUCTS || [];
+  const STORE_EMAIL = 'hello@chankir.com'; // shortcut: orders and messages go by email until a checkout is connected
+  const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
+  const TYPES = { swimsuit: 'Swimsuit', bikini: 'Bikini', coverup: 'Cover-up' };
+  const PLURAL = { all: 'All swimwear', swimsuit: 'Swimsuits', bikini: 'Bikinis', coverup: 'Cover-ups' };
+  const COLOURS = {
+    chocolate:     { name: 'Chocolate',   tone: '#4a3128' },
+    black:         { name: 'Black',       tone: '#1c1c1c' },
+    coffee:        { name: 'Coffee',      tone: '#b8977a' },
+    crimson:       { name: 'Crimson',     tone: '#c21632' },
+    grape:         { name: 'Grape',       tone: '#4a2c9e' },
+    'green-apple': { name: 'Green apple', tone: '#58b81e' },
+    pink:          { name: 'Pink',        tone: '#d11a72' },
+    tangerine:     { name: 'Tangerine',   tone: '#f0650f' },
+    white:         { name: 'White',       tone: '#9fb0cc', sw: '#eef1f6', light: true },
+    jmd:           { name: 'JMD',         tone: '#009b3a', sw: 'linear-gradient(135deg,#000 0 34%,#009b3a 34% 66%,#fed100 66%)' },
+    'pink-multi':  { name: 'Pink multi',  tone: '#d11a72', sw: 'linear-gradient(135deg,#1c1c1c 0 40%,#e2508a 40%)' },
+  };
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = n => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
+  const product = id => PRODUCTS.find(p => p.id === id);
+  const variant = (p, c) => p.colours.find(x => x.id === c) || p.colours[0];
+  const colour = id => COLOURS[id] || { name: id, tone: '#273a4c' };
+  const sw = id => colour(id).sw || colour(id).tone;
+  const params = new URLSearchParams(location.search);
+
+  /* ---------- Bag (localStorage) ---------- */
+  const KEY = 'chankir-bag';
+  const valid = i => {
+    const p = i && product(i.id);
+    return p && p.colours.some(c => c.id === i.colour) && SIZES.includes(i.size) && Number.isInteger(i.qty) && i.qty > 0 && i.qty < 100;
+  };
+  let bag = [];
+  try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) bag = v.filter(valid); } catch { /* corrupt storage: start empty */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(bag)); } catch {} renderBag(); };
+  const count = () => bag.reduce((n, i) => n + i.qty, 0);
+  const total = () => bag.reduce((n, i) => n + i.qty * product(i.id).price, 0);
+
+  function addToBag(id, c, size) {
+    const hit = bag.find(i => i.id === id && i.colour === c && i.size === size);
+    hit ? hit.qty = Math.min(99, hit.qty + 1) : bag.push({ id, colour: c, size, qty: 1 });
+    save();
+  }
+
+  const drawer = document.createElement('dialog');
+  drawer.className = 'drawer';
+  drawer.setAttribute('aria-labelledby', 'bag-title');
+  drawer.innerHTML = `
+    <div class="drawer-head"><h2 id="bag-title">Your bag</h2><button class="icon-btn" type="button" data-close>Close</button></div>
+    <div class="drawer-body"></div>
+    <div class="drawer-foot"></div>`;
+  document.body.append(drawer);
+  drawer.addEventListener('click', e => { if (e.target === drawer || e.target.closest('[data-close]')) drawer.close(); });
+
+  function renderBag() {
+    $$('[data-bag-count]').forEach(el => { el.textContent = count(); });
+    const body = $('.drawer-body', drawer), foot = $('.drawer-foot', drawer);
+    if (!bag.length) {
+      body.innerHTML = `<div class="drawer-empty"><p>Your bag is empty.</p><a class="btn" href="shop.html">Shop swimwear</a></div>`;
+      foot.innerHTML = '';
+      return;
+    }
+    body.innerHTML = bag.map((i, n) => {
+      const p = product(i.id), v = variant(p, i.colour);
+      return `<div class="line" style="--tone:${colour(i.colour).tone}">
+        <a class="line-img" href="product.html?id=${p.id}&colour=${v.id}"><img src="${v.img}" alt="" width="160" height="160"></a>
+        <div>
+          <p class="line-name">${esc(p.name)}</p>
+          <p class="line-meta">${esc(colour(v.id).name)}, size ${i.size}</p>
+          <div class="qty" role="group" aria-label="Quantity of ${esc(p.name)}">
+            <button type="button" data-qty="${n}" data-d="-1" aria-label="Remove one">&minus;</button>
+            <output>${i.qty}</output>
+            <button type="button" data-qty="${n}" data-d="1" aria-label="Add one">+</button>
+          </div>
+        </div>
+        <div class="line-side"><span>${money(p.price * i.qty)}</span><button class="line-remove" type="button" data-remove="${n}">Remove</button></div>
+      </div>`;
+    }).join('');
+    foot.innerHTML = `
+      <p class="subtotal"><span>Subtotal</span><span>${money(total())}</span></p>
+      <p class="drawer-note">Shipping is worked out when we confirm your order.</p>
+      <a class="btn btn-block" href="${orderMailto()}">Email my order</a>`;
+  }
+
+  drawer.addEventListener('click', e => {
+    const q = e.target.closest('[data-qty]'), r = e.target.closest('[data-remove]');
+    if (q) {
+      const i = bag[+q.dataset.qty];
+      i.qty = Math.min(99, i.qty + +q.dataset.d);
+      if (i.qty < 1) bag.splice(+q.dataset.qty, 1);
+      save();
+    } else if (r) { bag.splice(+r.dataset.remove, 1); save(); }
+  });
+
+  function orderMailto() {
+    const lines = bag.map(i => { const p = product(i.id); return `${i.qty} x ${p.name}, ${colour(i.colour).name}, size ${i.size}: ${money(p.price * i.qty)}`; });
+    const body = `Hi Chankir,\n\nI'd like to order:\n\n${lines.join('\n')}\n\nSubtotal: ${money(total())}\n\nName:\nShipping address:\nPhone:\n`;
+    return `mailto:${STORE_EMAIL}?subject=${encodeURIComponent('Order request')}&body=${encodeURIComponent(body)}`;
+  }
+
+  const openBag = () => { renderBag(); drawer.showModal(); };
+  $$('[data-open-bag]').forEach(b => b.addEventListener('click', openBag));
+  renderBag();
+
+  /* ---------- Toast ---------- */
+  const toast = document.createElement('div');
+  toast.className = 'toast'; toast.setAttribute('role', 'status');
+  document.body.append(toast);
+  let toastTimer;
+  const say = msg => { toast.textContent = msg; toast.classList.add('is-on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('is-on'), 2600); };
+
+  /* ---------- Mobile menu ---------- */
+  const menuBtn = $('.menu-btn'), nav = $('.nav');
+  menuBtn?.addEventListener('click', () => {
+    const open = nav.classList.toggle('is-open');
+    menuBtn.setAttribute('aria-expanded', open);
+    menuBtn.textContent = open ? 'Close' : 'Menu';
+  });
+
+  /* ---------- Product cards ---------- */
+  function card(p, colourId) {
+    const v = variant(p, colourId);
+    return `<article class="card" style="--tone:${colour(v.id).tone}">
+      <a class="card-link" href="product.html?id=${p.id}&colour=${v.id}">
+        <div class="card-media"><img src="${v.img}" alt="${esc(p.name)} in ${esc(colour(v.id).name)}" width="1000" height="1000" loading="lazy"></div>
+        <h3 class="card-name">${esc(p.name)}</h3>
+      </a>
+      <p class="card-meta">${TYPES[p.type]}<span>${money(p.price)}</span></p>
+      <ul class="swatches" aria-label="Colours for ${esc(p.name)}">${p.colours.map(c => `
+        <li><button type="button" class="swatch" style="--sw:${sw(c.id)}" data-id="${p.id}" data-colour="${c.id}" aria-pressed="${c.id === v.id}" aria-label="${esc(colour(c.id).name)}" title="${esc(colour(c.id).name)}"></button></li>`).join('')}
+      </ul>
+    </article>`;
+  }
+
+  // Card swatches swap the shown colourway in place
+  document.addEventListener('click', e => {
+    const s = e.target.closest('.card .swatch');
+    if (!s) return;
+    const el = s.closest('.card'), p = product(s.dataset.id), v = variant(p, s.dataset.colour);
+    el.style.setProperty('--tone', colour(v.id).tone);
+    const img = $('img', el);
+    img.src = v.img; img.alt = `${p.name} in ${colour(v.id).name}`;
+    $('.card-link', el).href = `product.html?id=${p.id}&colour=${v.id}`;
+    $$('.swatch', el).forEach(b => b.setAttribute('aria-pressed', b === s));
+  });
+
+  $$('[data-pal]').forEach(el => {
+    const c = el.dataset.pal;
+    el.style.setProperty('--sw', sw(c));
+    el.textContent = colour(c).name;
+    el.classList.toggle('is-light', !!colour(c).light);
+  });
+
+  /* ---------- Pages ---------- */
+  const page = document.body.dataset.page;
+
+  if (page === 'home') {
+    // Hero colourway selector: [colour, style to show]
+    const HERO = [['crimson', 'primrose'], ['tangerine', 'annie'], ['grape', 'annie'], ['green-apple', 'aria-bandeau'], ['pink', 'aria'],
+                  ['chocolate', 'aria-full'], ['coffee', 'truth'], ['black', 'cleo'], ['white', 'primrose'], ['jmd', 'maia']];
+    const hero = $('.hero'), bands = $('.bands'), imgs = $$('.hero-figure img'), name = $('[data-hero-name]'), cap = $('.hero-figure figcaption'), link = $('[data-hero-link]');
+    bands.innerHTML = HERO.map(([c]) => `<button type="button" class="band${colour(c).light ? ' is-light' : ''}" style="--sw:${sw(c)}" data-colour="${c}" aria-pressed="false">${esc(colour(c).name)}</button>`).join('');
+    let at = -1, front = 0;
+    function show(n) {
+      if (n === at) return;
+      at = n;
+      const [c, id] = HERO[n], p = product(id), v = variant(p, c);
+      hero.style.setProperty('--tone', colour(c).tone);
+      $$('.band', bands).forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+      name.textContent = colour(c).name;
+      link.href = `shop.html?colour=${c}`;
+      link.textContent = `Shop ${colour(c).name.toLowerCase()}`;
+      cap.textContent = `${p.name} in ${colour(c).name}`;
+      const next = imgs[1 - front];
+      next.onload = () => { imgs[front].classList.remove('is-on'); next.classList.add('is-on'); front = 1 - front; };
+      next.alt = `${p.name} ${TYPES[p.type].toLowerCase()} in ${colour(c).name}`;
+      next.src = v.img;
+    }
+    show(0);
+    // The one ambient motion on the site: colourways cycle until someone picks one
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = still ? null : setInterval(() => { if (!document.hidden) show((at + 1) % HERO.length); }, 4200);
+    const stop = () => { clearInterval(timer); timer = null; };
+    bands.addEventListener('click', e => { const b = e.target.closest('.band'); if (b) { stop(); show($$('.band', bands).indexOf(b)); } });
+    bands.addEventListener('focusin', stop);
+
+    const featured = [['leo', 'tangerine'], ['truth', 'pink'], ['gemm', 'green-apple'], ['aria', 'grape'], ['bali', 'crimson'], ['annie', 'black'], ['belle', 'coffee'], ['aria-bandeau', 'white']];
+    $('[data-featured]').innerHTML = featured.map(([id, c]) => card(product(id), c)).join('');
+    $('[data-jmd]').innerHTML = [['maia', 'jmd'], ['thea', 'black'], ['thea', 'crimson']].map(([id, c]) => card(product(id), c)).join('');
+  }
+
+  if (page === 'shop') {
+    const state = { type: TYPES[params.get('type')] ? params.get('type') : 'all', colour: COLOURS[params.get('colour')] ? params.get('colour') : '' };
+    const grid = $('[data-grid]'), countEl = $('[data-count]'), colourBox = $('[data-colour-filter]'), head = $('[data-shop-title]');
+    colourBox.innerHTML = Object.keys(COLOURS).map(c => `<li><button type="button" class="swatch swatch-lg" style="--sw:${sw(c)}" data-filter-colour="${c}" aria-label="${esc(colour(c).name)}" title="${esc(colour(c).name)}"></button></li>`).join('');
+
+    function render() {
+      $$('[data-filter-type]').forEach(b => b.setAttribute('aria-pressed', b.dataset.filterType === state.type));
+      $$('[data-filter-colour]').forEach(b => b.setAttribute('aria-pressed', b.dataset.filterColour === state.colour));
+      const list = PRODUCTS.filter(p => (state.type === 'all' || p.type === state.type) && (!state.colour || p.colours.some(c => c.id === state.colour)));
+      const typeName = PLURAL[state.type];
+      head.textContent = state.colour ? `${typeName} in ${colour(state.colour).name.toLowerCase()}` : typeName;
+      document.title = `${head.textContent} | Chankir`;
+      countEl.textContent = `${list.length} ${list.length === 1 ? 'style' : 'styles'}`;
+      grid.innerHTML = list.length ? list.map(p => card(p, state.colour)).join('')
+        : `<div class="empty" style="grid-column:1/-1"><p>No ${typeName.toLowerCase()} in ${esc(colour(state.colour).name.toLowerCase())} yet.</p><button class="btn btn-ghost" type="button" data-clear-colour>Show all colours</button></div>`;
+      const q = new URLSearchParams();
+      if (state.type !== 'all') q.set('type', state.type);
+      if (state.colour) q.set('colour', state.colour);
+      history.replaceState(null, '', q.size ? `?${q}` : location.pathname);
+    }
+    document.addEventListener('click', e => {
+      const t = e.target.closest('[data-filter-type]'), c = e.target.closest('[data-filter-colour]');
+      if (t) state.type = t.dataset.filterType;
+      else if (c) state.colour = state.colour === c.dataset.filterColour ? '' : c.dataset.filterColour;
+      else if (e.target.closest('[data-clear-colour]')) state.colour = '';
+      else return;
+      render();
+    });
+    render();
+  }
+
+  if (page === 'product') {
+    const p = product(params.get('id'));
+    const root = $('[data-pdp]');
+    if (!p) {
+      root.innerHTML = `<div class="empty" style="grid-column:1/-1"><p>We couldn't find that style.</p><a class="btn" href="shop.html">Browse all swimwear</a></div>`;
+      return;
+    }
+    let v = variant(p, params.get('colour'));
+    root.innerHTML = `
+      <figure class="pdp-media"><img data-main width="1000" height="1000" alt=""></figure>
+      <div>
+        <p class="crumbs"><a href="shop.html">Shop</a> / <a href="shop.html?type=${p.type}">${PLURAL[p.type]}</a></p>
+        <h1 class="display">${esc(p.name)}</h1>
+        <p class="pdp-price">${money(p.price)}</p>
+        <form data-add novalidate>
+          <fieldset class="field"><legend>Colour <span data-colour-name></span></legend>
+            <div class="swatches">${p.colours.map(c => `
+              <label class="opt"><input type="radio" name="colour" value="${c.id}" ${c.id === v.id ? 'checked' : ''} aria-label="${esc(colour(c.id).name)}"><span class="swatch swatch-lg" style="--sw:${sw(c.id)}" title="${esc(colour(c.id).name)}"></span></label>`).join('')}
+            </div>
+          </fieldset>
+          <fieldset class="field"><legend>Size</legend>
+            <div class="sizes">${SIZES.map(s => `<label class="opt"><input type="radio" name="size" value="${s}"><span>${s}</span></label>`).join('')}</div>
+            <a class="size-help text-link" href="size-guide.html">Find your size</a>
+          </fieldset>
+          <p class="form-error" data-error aria-live="polite"></p>
+          <button class="btn btn-block" type="submit">Add to bag</button>
+        </form>
+        <div class="details">
+          <details open><summary>The piece</summary><p>${TYPES[p.type]} from Chankir, shown here in <span data-colour-name></span>. ${p.colours.length > 1 ? `Comes in ${p.colours.length} colours.` : 'One colourway only.'}</p></details>
+          <details><summary>Care</summary><ul><li>Rinse in cool fresh water after every swim.</li><li>Hand wash with mild soap. Do not wring.</li><li>Dry flat in the shade, away from direct sun.</li></ul></details>
+          <details><summary>Shipping and returns</summary><p>Email us with your order and we'll confirm shipping cost and timing before you pay. For hygiene, swimwear can only be returned unworn with the liner in place.</p></details>
+        </div>
+      </div>`;
+    // shortcut: "The piece" copy is generic per type; add real descriptions per style to products.js when written
+    const main = $('[data-main]');
+    function setColour(id) {
+      v = variant(p, id);
+      root.style.setProperty('--tone', colour(v.id).tone);
+      main.src = v.img; main.alt = `${p.name} in ${colour(v.id).name}`;
+      $$('[data-colour-name]').forEach(el => { el.textContent = colour(v.id).name; });
+      document.title = `${p.name} in ${colour(v.id).name} | Chankir`;
+      history.replaceState(null, '', `?id=${p.id}&colour=${v.id}`);
+      const more = PRODUCTS.filter(x => x.id !== p.id && x.colours.some(c => c.id === v.id)).slice(0, 4);
+      $('[data-more-title]').textContent = `More in ${colour(v.id).name.toLowerCase()}`;
+      $('[data-more]').innerHTML = more.map(x => card(x, v.id)).join('');
+      $('[data-more-section]').hidden = !more.length;
+    }
+    setColour(v.id);
+    const form = $('[data-add]'), err = $('[data-error]');
+    form.addEventListener('change', e => { if (e.target.name === 'colour') setColour(e.target.value); if (e.target.name === 'size') err.textContent = ''; });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const size = form.elements.size.value;
+      if (!size) { err.textContent = 'Choose a size first.'; form.querySelector('input[name="size"]').focus(); return; }
+      addToBag(p.id, v.id, size);
+      say(`Added ${p.name} in ${colour(v.id).name}, size ${size}`);
+    });
+  }
+
+  if (page === 'contact') {
+    const form = $('[data-contact]');
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const f = form.elements;
+      const body = `${f.message.value}\n\n${f.name.value}\n${f.email.value}`;
+      location.href = `mailto:${STORE_EMAIL}?subject=${encodeURIComponent(f.topic.value)}&body=${encodeURIComponent(body)}`;
+      $('[data-sent]').textContent = 'Your email app should open with the message ready to send.';
+    });
+  }
+
+  if (page === 'size') {
+    // Measurements are stored in cm; the toggle rewrites cells in inches
+    const cells = $$('[data-cm]');
+    $$('[name="unit"]').forEach(r => r.addEventListener('change', () => {
+      const inch = r.value === 'in' && r.checked;
+      if (!r.checked) return;
+      cells.forEach(td => {
+        const [a, b] = td.dataset.cm.split('-').map(Number);
+        const f = n => inch ? Math.round(n / 2.54 * 2) / 2 : n;
+        td.textContent = `${f(a)}–${f(b)}`;
+      });
+    }));
+  }
+})();

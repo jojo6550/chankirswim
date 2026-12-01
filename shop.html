@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop | Chankir</title>
+  <meta name="description" content="Shop Chankir swimsuits, bikinis and cover-ups by shape and colour.">
+  <meta property="og:title" content="Shop | Chankir">
+  <meta property="og:description" content="Shop Chankir swimsuits, bikinis and cover-ups by shape and colour.">
+  <meta property="og:image" content="assets/img/products/aria-pink.jpg">
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="shop">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Chankir home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">CHANKIR</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="shop.html" aria-current="page">Shop all</a>
+        <a href="shop.html?type=swimsuit">Swimsuits</a>
+        <a href="shop.html?type=bikini">Bikinis</a>
+        <a href="size-guide.html">Size guide</a>
+        <a href="about.html">About</a>
+      </nav>
+      <button class="bag-btn" type="button" data-open-bag>Bag <span class="bag-count" data-bag-count>0</span></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <header class="page-head">
+        <h1 class="display" data-shop-title>All swimwear</h1>
+      </header>
+      <div class="filters">
+        <div class="chips" role="group" aria-label="Filter by shape">
+          <button class="chip" type="button" data-filter-type="all">All</button>
+          <button class="chip" type="button" data-filter-type="swimsuit">Swimsuits</button>
+          <button class="chip" type="button" data-filter-type="bikini">Bikinis</button>
+          <button class="chip" type="button" data-filter-type="coverup">Cover-ups</button>
+        </div>
+        <ul class="swatches" data-colour-filter aria-label="Filter by colour"></ul>
+        <p class="result-count" data-count aria-live="polite"></p>
+      </div>
+      <div class="grid" data-grid></div>
+    </div>
+    <div class="section"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <div>
+          <span class="brand-mark" aria-hidden="true"></span>
+          <p class="footer-tag">Cool. Effortless. By the water.</p>
+        </div>
+        <div>
+          <h3>Shop</h3>
+          <ul>
+            <li><a href="shop.html?type=swimsuit">Swimsuits</a></li>
+            <li><a href="shop.html?type=bikini">Bikinis</a></li>
+            <li><a href="shop.html?type=coverup">Cover-ups</a></li>
+            <li><a href="shop.html?colour=jmd">JMD collection</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Help</h3>
+          <ul>
+            <li><a href="size-guide.html">Size guide</a></li>
+            <li><a href="contact.html">Contact us</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Chankir</h3>
+          <ul>
+            <li><a href="about.html">About</a></li>
+            <li><a href="mailto:hello@chankir.com">hello@chankir.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-base">&copy; 2026 Chankir</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
