@@ -7,43 +7,69 @@
   <meta name="description" content="Measure yourself and find your Chankir size.">
   <meta property="og:title" content="Size guide | Chankir">
   <meta property="og:description" content="Measure yourself and find your Chankir size.">
-  <meta property="og:image" content="assets/img/products/aria-pink.jpg">
+  <meta property="og:image" content="assets/img/products/aria-grape.jpg">
+  <meta name="theme-color" content="#273a4c">
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Manrope:wght@400..800&display=swap">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-page="size">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="header">
-    <div class="wrap header-inner">
-      <a class="brand" href="index.html" aria-label="Chankir home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">CHANKIR</span></a>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-      <nav class="nav" id="nav" aria-label="Main">
-        <a href="shop.html">Shop all</a>
-        <a href="shop.html?type=swimsuit">Swimsuits</a>
-        <a href="shop.html?type=bikini">Bikinis</a>
-        <a href="size-guide.html" aria-current="page">Size guide</a>
-        <a href="about.html">About</a>
-      </nav>
-      <button class="bag-btn" type="button" data-open-bag>Bag <span class="bag-count" data-bag-count>0</span></button>
+  <div class="announce" role="region" aria-label="Announcements">
+    <div class="wrap announce-inner">
+      <button type="button" data-announce="-1" aria-label="Previous announcement">&lsaquo;</button>
+      <div class="announce-msgs" aria-live="polite">
+        <p class="is-on">New: the JMD collection in black, green and gold.<a href="shop.html?colour=jmd">Shop JMD</a></p>
+        <p>Between sizes? See how to measure in two minutes.<a href="size-guide.html">Size guide</a></p>
+        <p>Questions about an order? We reply by email.<a href="contact.html">Contact us</a></p>
+      </div>
+      <button type="button" data-announce="1" aria-label="Next announcement">&rsaquo;</button>
     </div>
+  </div>
+  <header class="header">
+    <div class="wrap header-main">
+      <a href="index.html" aria-label="Chankir home"><span class="logo" aria-hidden="true"></span></a>
+      <form class="search" action="shop.html" role="search">
+        <label class="sr-only" for="q">Search swimwear</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" name="q" type="search" placeholder="Search styles or colours" autocomplete="off">
+      </form>
+      <div class="header-actions">
+        <button class="icon-link" type="button" data-open-bag><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="label">Bag</span> <span class="bag-count" data-bag-count>0</span></button>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <div class="wrap">
+        <ul>
+          <li><a href="shop.html">Shop all</a></li>
+          <li><a href="shop.html?type=swimsuit">Swimsuits</a></li>
+          <li><a href="shop.html?type=bikini">Bikinis</a></li>
+          <li><a href="shop.html?q=bandeau">Bandeaus</a></li>
+          <li><a href="shop.html?type=coverup">Cover-ups</a></li>
+          <li><details data-colour-nav><summary>Shop by colour</summary><div class="colour-menu" data-colour-menu></div></details></li>
+          <li><a href="shop.html?colour=jmd" class="nav-jmd">JMD collection</a></li>
+          <li><a href="size-guide.html" aria-current="page">Size guide</a></li>
+          <li><a href="about.html">About</a></li>
+        </ul>
+      </div>
+    </nav>
   </header>
 
   <main id="main">
     <div class="wrap">
       <header class="page-head">
-        <h1 class="display">Size guide</h1>
+        <h1 class="heading">Size guide</h1>
         <p class="lede">Measure over underwear, tape level and snug but not tight. Between sizes? Go by your hip for bottoms and one-pieces, your bust for tops.</p>
       </header>
       <div class="split section" style="padding-top:1rem">
         <div>
           <!-- shortcut: standard measurements, replace with Chankir's own pattern sizes before launch -->
-          <fieldset class="chips unit-toggle" style="border:0;padding:0;margin:0">
+          <fieldset class="chips unit-toggle">
             <legend class="sr-only">Units</legend>
-            <label class="opt"><input type="radio" name="unit" value="cm" checked><span class="chip" style="display:inline-block">Centimetres</span></label>
-            <label class="opt"><input type="radio" name="unit" value="in"><span class="chip" style="display:inline-block">Inches</span></label>
+            <label class="opt"><input type="radio" name="unit" value="cm" checked><span class="chip">Centimetres</span></label>
+            <label class="opt"><input type="radio" name="unit" value="in"><span class="chip">Inches</span></label>
           </fieldset>
           <div class="table-wrap">
             <table>
@@ -76,7 +102,7 @@
     <div class="wrap">
       <div class="footer-inner">
         <div>
-          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="logo" aria-label="Chankir" role="img"></span>
           <p class="footer-tag">Cool. Effortless. By the water.</p>
         </div>
         <div>

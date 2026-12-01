@@ -98,6 +98,12 @@ mark = Image.new('RGBA', logo.size, (39, 58, 76, 255)); mark.putalpha(alpha)
 mark.thumbnail((256, 256), Image.LANCZOS)
 os.makedirs(os.path.join(ROOT, 'assets', 'img'), exist_ok=True)
 mark.save(os.path.join(ROOT, 'assets', 'img', 'ck-mark.png'))
+# Full lockup (mark + CHANKIR wordmark) from the sand banner -> alpha mask png
+ban = Image.open(os.path.join(RAW, 'chankikrswim', 'ckbanner.jpg')).convert('L')
+lock = Image.eval(ban, lambda v: max(0, min(255, int((150 - v) * 255 / 60))))  # sand ~160 -> 0, ink ~70 -> 255
+lock = lock.crop(lock.point(lambda v: 255 if v > 60 else 0).getbbox())
+full = Image.new('RGBA', lock.size, (39, 58, 76, 255)); full.putalpha(lock)
+full.save(os.path.join(ROOT, 'assets', 'img', 'chankir-logo.png'))
 fav = Image.open(os.path.join(RAW, 'chankikrswim', 'ChanKir Profile Photo (colour) - Symbol.jpg')).convert('RGB')
 fav.resize((180, 180), Image.LANCZOS).save(os.path.join(ROOT, 'assets', 'img', 'favicon.png'))
 print(len(styles), 'styles,', len(SRC), 'images')

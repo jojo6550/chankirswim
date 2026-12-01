@@ -3,89 +3,158 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chankir | Swimwear in every colour</title>
-  <meta name="description" content="Chankir swimsuits and bikinis in ten colourways, from chocolate to green apple.">
-  <meta property="og:title" content="Chankir | Swimwear in every colour">
-  <meta property="og:description" content="Chankir swimsuits and bikinis in ten colourways, from chocolate to green apple.">
-  <meta property="og:image" content="assets/img/products/aria-pink.jpg">
+  <title>Chankir | Swimsuits and bikinis in every colour</title>
+  <meta name="description" content="Chankir swimsuits and bikinis in ten colourways, sizes XS to XL.">
+  <meta property="og:title" content="Chankir | Swimsuits and bikinis in every colour">
+  <meta property="og:description" content="Chankir swimsuits and bikinis in ten colourways, sizes XS to XL.">
+  <meta property="og:image" content="assets/img/products/aria-grape.jpg">
+  <meta name="theme-color" content="#273a4c">
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Manrope:wght@400..800&display=swap">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-page="home">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="header">
-    <div class="wrap header-inner">
-      <a class="brand" href="index.html" aria-label="Chankir home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">CHANKIR</span></a>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-      <nav class="nav" id="nav" aria-label="Main">
-        <a href="shop.html">Shop all</a>
-        <a href="shop.html?type=swimsuit">Swimsuits</a>
-        <a href="shop.html?type=bikini">Bikinis</a>
-        <a href="size-guide.html">Size guide</a>
-        <a href="about.html">About</a>
-      </nav>
-      <button class="bag-btn" type="button" data-open-bag>Bag <span class="bag-count" data-bag-count>0</span></button>
+  <div class="announce" role="region" aria-label="Announcements">
+    <div class="wrap announce-inner">
+      <button type="button" data-announce="-1" aria-label="Previous announcement">&lsaquo;</button>
+      <div class="announce-msgs" aria-live="polite">
+        <p class="is-on">New: the JMD collection in black, green and gold.<a href="shop.html?colour=jmd">Shop JMD</a></p>
+        <p>Between sizes? See how to measure in two minutes.<a href="size-guide.html">Size guide</a></p>
+        <p>Questions about an order? We reply by email.<a href="contact.html">Contact us</a></p>
+      </div>
+      <button type="button" data-announce="1" aria-label="Next announcement">&rsaquo;</button>
     </div>
+  </div>
+  <header class="header">
+    <div class="wrap header-main">
+      <a href="index.html" aria-label="Chankir home"><span class="logo" aria-hidden="true"></span></a>
+      <form class="search" action="shop.html" role="search">
+        <label class="sr-only" for="q">Search swimwear</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" name="q" type="search" placeholder="Search styles or colours" autocomplete="off">
+      </form>
+      <div class="header-actions">
+        <button class="icon-link" type="button" data-open-bag><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="label">Bag</span> <span class="bag-count" data-bag-count>0</span></button>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <div class="wrap">
+        <ul>
+          <li><a href="shop.html">Shop all</a></li>
+          <li><a href="shop.html?type=swimsuit">Swimsuits</a></li>
+          <li><a href="shop.html?type=bikini">Bikinis</a></li>
+          <li><a href="shop.html?q=bandeau">Bandeaus</a></li>
+          <li><a href="shop.html?type=coverup">Cover-ups</a></li>
+          <li><details data-colour-nav><summary>Shop by colour</summary><div class="colour-menu" data-colour-menu></div></details></li>
+          <li><a href="shop.html?colour=jmd" class="nav-jmd">JMD collection</a></li>
+          <li><a href="size-guide.html">Size guide</a></li>
+          <li><a href="about.html">About</a></li>
+        </ul>
+      </div>
+    </nav>
   </header>
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
+      <span class="mark hero-mark" aria-hidden="true"></span>
       <div class="wrap hero-inner">
         <div>
-          <h1 class="display" id="hero-title">Cool. Effortless. By the water.</h1>
-          <p class="lede">Swimsuits and bikinis cut in ten colourways. Pick a colour, then find your shape.</p>
-          <div class="hero-now">
-            <p class="hero-now-name" data-hero-name aria-live="polite"></p>
-            <a class="btn" href="shop.html" data-hero-link>Shop all</a>
+          <h1 class="heading" id="hero-title">Cool. Effortless. By the water.</h1>
+          <p class="lede">Swimsuits and bikinis in ten colourways, from soft chocolate to green apple. Sizes XS to XL.</p>
+          <div class="hero-ctas">
+            <a class="btn" href="shop.html?type=swimsuit">Shop swimsuits</a>
+            <a class="btn btn-ghost" href="shop.html?type=bikini">Shop bikinis</a>
           </div>
         </div>
-        <figure class="hero-figure">
-          <img alt="" width="1000" height="1000">
-          <img alt="" width="1000" height="1000">
-          <figcaption></figcaption>
-        </figure>
-      </div>
-      <div class="bands" role="group" aria-label="Choose a colourway"></div>
-    </section>
-
-    <section class="section wrap" aria-labelledby="shapes-title">
-      <div class="section-head"><h2 class="display" id="shapes-title">Find your shape</h2></div>
-      <div class="shapes">
-        <a class="shape" href="shop.html?type=swimsuit" style="--tone:#d11a72">
-          <img src="assets/img/products/truth-pink.jpg" alt="Truth Ruched swimsuit in pink" width="1000" height="1000" loading="lazy">
-          <span class="shape-text"><strong>Swimsuits</strong><span>8 styles</span></span>
-        </a>
-        <a class="shape" href="shop.html?type=bikini" style="--tone:#f0650f">
-          <img src="assets/img/products/leo-tangerine.jpg" alt="Leo bikini in tangerine" width="1000" height="1000" loading="lazy">
-          <span class="shape-text"><strong>Bikinis</strong><span>7 styles</span></span>
-        </a>
-        <a class="shape" href="shop.html?type=coverup" style="--tone:#d11a72">
-          <img src="assets/img/products/daze-pink-multi.jpg" alt="Daze Wrap in pink multi" width="1000" height="1000" loading="lazy">
-          <span class="shape-text"><strong>Cover-ups</strong><span>1 style</span></span>
-        </a>
-      </div>
-    </section>
-
-    <section class="section wrap" aria-labelledby="featured-title">
-      <div class="section-head">
-        <h2 class="display" id="featured-title">This season&rsquo;s colours</h2>
-        <a class="text-link" href="shop.html">Shop all 16 styles</a>
-      </div>
-      <div class="grid" data-featured></div>
-    </section>
-
-    <section class="jmd" aria-labelledby="jmd-title">
-      <div class="jmd-stripe"></div>
-      <div class="wrap section jmd-inner">
-        <div>
-          <h2 class="display" id="jmd-title">The JMD collection</h2>
-          <p>Black, green and gold. The Maia bandeau in Jamaica&rsquo;s colours, and Thea bikinis finished with beaded ties.</p>
-          <a class="btn" href="shop.html?colour=jmd">Shop JMD</a>
+        <div class="collage" aria-hidden="true">
+          <figure><img src="assets/img/products/leo-tangerine.jpg" alt="" width="1000" height="1000"></figure>
+          <figure><img src="assets/img/products/aria-grape.jpg" alt="" width="1000" height="1000"></figure>
+          <figure><img src="assets/img/products/gemm-green-apple.jpg" alt="" width="1000" height="1000"></figure>
         </div>
-        <div class="grid" data-jmd></div>
+      </div>
+    </section>
+
+    <section class="promises" aria-label="Why Chankir">
+      <ul class="wrap">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>Sizes XS to XL</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.2-1-1.4-1-2.5 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-4.7-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg>10 colourways</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 7.5a2 2 0 1 1 2-2"/><path d="M12 7.5v1.5L2.5 16a1.2 1.2 0 0 0 .7 2.2h17.6a1.2 1.2 0 0 0 .7-2.2L12 9"/></svg>16 styles</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg>Order help by email</li>
+      </ul>
+    </section>
+
+    <section class="section wrap" aria-labelledby="cat-title">
+      <div class="section-head"><h2 class="heading" id="cat-title">Shop by category</h2></div>
+      <div class="circles">
+          <a class="circle" href="shop.html?type=swimsuit" style="--tone:#f0650f"><div class="circle-img"><img src="assets/img/products/truth-tangerine.jpg" alt="" width="1000" height="1000" loading="lazy"></div>Swimsuits</a>
+          <a class="circle" href="shop.html?type=bikini" style="--tone:#d11a72"><div class="circle-img"><img src="assets/img/products/leo-pink.jpg" alt="" width="1000" height="1000" loading="lazy"></div>Bikinis</a>
+          <a class="circle" href="shop.html?q=bandeau" style="--tone:#c21632"><div class="circle-img"><img src="assets/img/products/bali-crimson.jpg" alt="" width="1000" height="1000" loading="lazy"></div>Bandeaus</a>
+          <a class="circle" href="shop.html?type=coverup" style="--tone:#d11a72"><div class="circle-img"><img src="assets/img/products/daze-pink-multi.jpg" alt="" width="1000" height="1000" loading="lazy"></div>Cover-ups</a>
+          <a class="circle" href="shop.html?colour=jmd" style="--tone:#009b3a"><div class="circle-img"><img src="assets/img/products/maia-jmd.jpg" alt="" width="1000" height="1000" loading="lazy"></div>JMD collection</a>
+      </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="swimsuit-title">
+      <div class="section-head">
+        <h2 class="heading" id="swimsuit-title">Swimsuits</h2>
+        <p>One-pieces with cut-outs, ruching and bandeau necklines.</p>
+        <a class="text-link" href="shop.html?type=swimsuit">View all swimsuits</a>
+      </div>
+      <div class="row-wrap">
+        <button class="row-btn" type="button" data-dir="-1" aria-label="Scroll back">&lsaquo;</button>
+        <div class="row" data-row="swimsuit"></div>
+        <button class="row-btn" type="button" data-dir="1" aria-label="Scroll forward">&rsaquo;</button>
+      </div>
+    </section>
+
+    <section class="wrap" aria-label="Featured collections">
+      <div class="promos">
+        <a class="promo promo-jmd" href="shop.html?colour=jmd">
+          <div class="promo-text">
+            <h2 class="heading">The JMD collection</h2>
+            <p>Black, green and gold. The Maia bandeau and Thea bikinis with beaded ties.</p>
+            <span class="btn btn-sand">Shop JMD</span>
+          </div>
+          <div class="img-wrap"><img src="assets/img/products/maia-jmd.jpg" alt="Maia Bandeau swimsuit in JMD" width="1000" height="1000" loading="lazy"></div>
+        </a>
+        <a class="promo promo-sand" href="product.html?id=truth&amp;colour=crimson">
+          <div class="promo-text">
+            <h2 class="heading">The Truth, ruched</h2>
+            <p>Ruched sides with long ties, in seven colours.</p>
+            <span class="btn">Shop the Truth</span>
+          </div>
+          <img src="assets/img/products/truth-crimson.jpg" alt="Truth Ruched swimsuit in crimson" width="1000" height="1000" loading="lazy">
+        </a>
+      </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="bikini-title">
+      <div class="section-head">
+        <h2 class="heading" id="bikini-title">Bikinis</h2>
+        <p>Triangle tops, bandeaus and tie sides.</p>
+        <a class="text-link" href="shop.html?type=bikini">View all bikinis</a>
+      </div>
+      <div class="row-wrap">
+        <button class="row-btn" type="button" data-dir="-1" aria-label="Scroll back">&lsaquo;</button>
+        <div class="row" data-row="bikini"></div>
+        <button class="row-btn" type="button" data-dir="1" aria-label="Scroll forward">&rsaquo;</button>
+      </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="colour-title" style="padding-top:0">
+      <div class="section-head"><h2 class="heading" id="colour-title">Shop by colour</h2><p>Pick a colour and see every style that comes in it.</p></div>
+      <div class="colours" data-colour-row></div>
+    </section>
+
+    <section class="section brand-block" aria-labelledby="brand-title">
+      <div class="wrap">
+        <span class="mark" aria-hidden="true"></span>
+        <h2 class="heading" id="brand-title">Find your shape, then pick your colour.</h2>
+        <p>Chankir makes a tight set of swimsuit and bikini shapes and cuts each one in a wide set of colours. Come back next summer and choose again.</p>
+        <a class="btn btn-ghost" href="about.html">About Chankir</a>
       </div>
     </section>
   </main>
@@ -94,7 +163,7 @@
     <div class="wrap">
       <div class="footer-inner">
         <div>
-          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="logo" aria-label="Chankir" role="img"></span>
           <p class="footer-tag">Cool. Effortless. By the water.</p>
         </div>
         <div>

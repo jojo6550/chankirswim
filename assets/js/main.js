@@ -61,7 +61,7 @@
     $$('[data-bag-count]').forEach(el => { el.textContent = count(); });
     const body = $('.drawer-body', drawer), foot = $('.drawer-foot', drawer);
     if (!bag.length) {
-      body.innerHTML = `<div class="drawer-empty"><p>Your bag is empty.</p><a class="btn" href="shop.html">Shop swimwear</a></div>`;
+      body.innerHTML = `<div class="drawer-empty"><span class="mark" aria-hidden="true"></span><p>Your bag is empty.</p><a class="btn" href="shop.html">Shop swimwear</a></div>`;
       foot.innerHTML = '';
       return;
     }
@@ -114,12 +114,36 @@
   let toastTimer;
   const say = msg => { toast.textContent = msg; toast.classList.add('is-on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('is-on'), 2600); };
 
-  /* ---------- Mobile menu ---------- */
-  const menuBtn = $('.menu-btn'), nav = $('.nav');
-  menuBtn?.addEventListener('click', () => {
-    const open = nav.classList.toggle('is-open');
-    menuBtn.setAttribute('aria-expanded', open);
-    menuBtn.textContent = open ? 'Close' : 'Menu';
+  /* ---------- Announcement bar ---------- */
+  const msgs = $$('.announce-msgs p');
+  let msgAt = 0, msgTimer;
+  const showMsg = n => {
+    msgAt = (n + msgs.length) % msgs.length;
+    msgs.forEach((m, i) => m.classList.toggle('is-on', i === msgAt));
+  };
+  const autoMsg = () => { clearInterval(msgTimer); msgTimer = setInterval(() => { if (!document.hidden) showMsg(msgAt + 1); }, 6000); };
+  $$('[data-announce]').forEach(b => b.addEventListener('click', () => { showMsg(msgAt + +b.dataset.announce); autoMsg(); }));
+  if (msgs.length > 1) autoMsg();
+
+  /* ---------- Shop by colour menu ---------- */
+  const SHOP_COLOURS = Object.keys(COLOURS).filter(c => c !== 'pink-multi');
+  const colourLink = c => `<a href="shop.html?colour=${c}"><span class="dot" style="--sw:${sw(c)}"></span>${esc(colour(c).name)}</a>`;
+  $$('[data-colour-menu], [data-colour-row]').forEach(el => { el.innerHTML = SHOP_COLOURS.map(colourLink).join(''); });
+  const colourNav = $('[data-colour-nav]');
+  document.addEventListener('click', e => { if (colourNav?.open && !colourNav.contains(e.target)) colourNav.open = false; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && colourNav?.open) { colourNav.open = false; $('summary', colourNav).focus(); } });
+
+  /* ---------- Search box keeps the current query ---------- */
+  const searchInput = $('.search input');
+  if (searchInput && params.get('q')) searchInput.value = params.get('q');
+
+  /* ---------- Product rows (carousels) ---------- */
+  $$('.row-wrap').forEach(wrap => {
+    const row = $('.row', wrap), [prev, next] = $$('.row-btn', wrap);
+    const sync = () => { prev.disabled = row.scrollLeft < 8; next.disabled = row.scrollLeft + row.clientWidth > row.scrollWidth - 8; };
+    [prev, next].forEach(b => b.addEventListener('click', () => row.scrollBy({ left: +b.dataset.dir * row.clientWidth * .8, behavior: 'smooth' })));
+    row.addEventListener('scroll', sync, { passive: true });
+    new ResizeObserver(sync).observe(row);
   });
 
   /* ---------- Product cards ---------- */
@@ -127,7 +151,8 @@
     const v = variant(p, colourId);
     return `<article class="card" style="--tone:${colour(v.id).tone}">
       <a class="card-link" href="product.html?id=${p.id}&colour=${v.id}">
-        <div class="card-media"><img src="${v.img}" alt="${esc(p.name)} in ${esc(colour(v.id).name)}" width="1000" height="1000" loading="lazy"></div>
+        <div class="card-media"><img src="${v.img}" alt="${esc(p.name)} in ${esc(colour(v.id).name)}" width="1000" height="1000" loading="lazy">
+        <span class="card-cta" aria-hidden="true">Choose your size</span></div>
         <h3 class="card-name">${esc(p.name)}</h3>
       </a>
       <p class="card-meta">${TYPES[p.type]}<span>${money(p.price)}</span></p>
@@ -160,65 +185,47 @@
   const page = document.body.dataset.page;
 
   if (page === 'home') {
-    // Hero colourway selector: [colour, style to show]
-    const HERO = [['crimson', 'primrose'], ['tangerine', 'annie'], ['grape', 'annie'], ['green-apple', 'aria-bandeau'], ['pink', 'aria'],
-                  ['chocolate', 'aria-full'], ['coffee', 'truth'], ['black', 'cleo'], ['white', 'primrose'], ['jmd', 'maia']];
-    const hero = $('.hero'), bands = $('.bands'), imgs = $$('.hero-figure img'), name = $('[data-hero-name]'), cap = $('.hero-figure figcaption'), link = $('[data-hero-link]');
-    bands.innerHTML = HERO.map(([c]) => `<button type="button" class="band${colour(c).light ? ' is-light' : ''}" style="--sw:${sw(c)}" data-colour="${c}" aria-pressed="false">${esc(colour(c).name)}</button>`).join('');
-    let at = -1, front = 0;
-    function show(n) {
-      if (n === at) return;
-      at = n;
-      const [c, id] = HERO[n], p = product(id), v = variant(p, c);
-      hero.style.setProperty('--tone', colour(c).tone);
-      $$('.band', bands).forEach((b, i) => b.setAttribute('aria-pressed', i === n));
-      name.textContent = colour(c).name;
-      link.href = `shop.html?colour=${c}`;
-      link.textContent = `Shop ${colour(c).name.toLowerCase()}`;
-      cap.textContent = `${p.name} in ${colour(c).name}`;
-      const next = imgs[1 - front];
-      next.onload = () => { imgs[front].classList.remove('is-on'); next.classList.add('is-on'); front = 1 - front; };
-      next.alt = `${p.name} ${TYPES[p.type].toLowerCase()} in ${colour(c).name}`;
-      next.src = v.img;
-    }
-    show(0);
-    // The one ambient motion on the site: colourways cycle until someone picks one
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let timer = still ? null : setInterval(() => { if (!document.hidden) show((at + 1) % HERO.length); }, 4200);
-    const stop = () => { clearInterval(timer); timer = null; };
-    bands.addEventListener('click', e => { const b = e.target.closest('.band'); if (b) { stop(); show($$('.band', bands).indexOf(b)); } });
-    bands.addEventListener('focusin', stop);
-
-    const featured = [['leo', 'tangerine'], ['truth', 'pink'], ['gemm', 'green-apple'], ['aria', 'grape'], ['bali', 'crimson'], ['annie', 'black'], ['belle', 'coffee'], ['aria-bandeau', 'white']];
-    $('[data-featured]').innerHTML = featured.map(([id, c]) => card(product(id), c)).join('');
-    $('[data-jmd]').innerHTML = [['maia', 'jmd'], ['thea', 'black'], ['thea', 'crimson']].map(([id, c]) => card(product(id), c)).join('');
+    // One card per style, each shown in a different colour so the row reads as a spread of colour
+    const spread = type => {
+      const used = new Set();
+      return PRODUCTS.filter(p => p.type === type).map(p => {
+        const v = p.colours.find(c => !used.has(c.id)) || p.colours[0];
+        used.add(v.id);
+        return card(p, v.id);
+      }).join('');
+    };
+    $$('[data-row]').forEach(el => { el.innerHTML = spread(el.dataset.row); });
   }
 
   if (page === 'shop') {
-    const state = { type: TYPES[params.get('type')] ? params.get('type') : 'all', colour: COLOURS[params.get('colour')] ? params.get('colour') : '' };
+    const state = { type: TYPES[params.get('type')] ? params.get('type') : 'all', colour: COLOURS[params.get('colour')] ? params.get('colour') : '', q: (params.get('q') || '').trim().slice(0, 60) };
+    // Search matches style name, shape or colour name, every word must hit
+    const matches = p => state.q.toLowerCase().split(/\s+/).filter(Boolean).every(w =>
+      `${p.name} ${TYPES[p.type]} ${PLURAL[p.type]} ${p.colours.map(c => colour(c.id).name).join(' ')}`.toLowerCase().includes(w));
     const grid = $('[data-grid]'), countEl = $('[data-count]'), colourBox = $('[data-colour-filter]'), head = $('[data-shop-title]');
     colourBox.innerHTML = Object.keys(COLOURS).map(c => `<li><button type="button" class="swatch swatch-lg" style="--sw:${sw(c)}" data-filter-colour="${c}" aria-label="${esc(colour(c).name)}" title="${esc(colour(c).name)}"></button></li>`).join('');
 
     function render() {
       $$('[data-filter-type]').forEach(b => b.setAttribute('aria-pressed', b.dataset.filterType === state.type));
       $$('[data-filter-colour]').forEach(b => b.setAttribute('aria-pressed', b.dataset.filterColour === state.colour));
-      const list = PRODUCTS.filter(p => (state.type === 'all' || p.type === state.type) && (!state.colour || p.colours.some(c => c.id === state.colour)));
+      const list = PRODUCTS.filter(p => (state.type === 'all' || p.type === state.type) && (!state.colour || p.colours.some(c => c.id === state.colour)) && matches(p));
       const typeName = PLURAL[state.type];
-      head.textContent = state.colour ? `${typeName} in ${colour(state.colour).name.toLowerCase()}` : typeName;
+      head.textContent = state.q ? `Results for “${state.q}”` : state.colour ? `${typeName} in ${colour(state.colour).name.toLowerCase()}` : typeName;
       document.title = `${head.textContent} | Chankir`;
       countEl.textContent = `${list.length} ${list.length === 1 ? 'style' : 'styles'}`;
       grid.innerHTML = list.length ? list.map(p => card(p, state.colour)).join('')
-        : `<div class="empty" style="grid-column:1/-1"><p>No ${typeName.toLowerCase()} in ${esc(colour(state.colour).name.toLowerCase())} yet.</p><button class="btn btn-ghost" type="button" data-clear-colour>Show all colours</button></div>`;
+        : `<div class="empty"><p>Nothing matches these filters yet.</p><button class="btn btn-ghost" type="button" data-clear>Clear filters</button></div>`;
       const q = new URLSearchParams();
       if (state.type !== 'all') q.set('type', state.type);
       if (state.colour) q.set('colour', state.colour);
+      if (state.q) q.set('q', state.q);
       history.replaceState(null, '', q.size ? `?${q}` : location.pathname);
     }
     document.addEventListener('click', e => {
       const t = e.target.closest('[data-filter-type]'), c = e.target.closest('[data-filter-colour]');
       if (t) state.type = t.dataset.filterType;
       else if (c) state.colour = state.colour === c.dataset.filterColour ? '' : c.dataset.filterColour;
-      else if (e.target.closest('[data-clear-colour]')) state.colour = '';
+      else if (e.target.closest('[data-clear]')) { Object.assign(state, { type: 'all', colour: '', q: '' }); if (searchInput) searchInput.value = ''; }
       else return;
       render();
     });
@@ -229,7 +236,7 @@
     const p = product(params.get('id'));
     const root = $('[data-pdp]');
     if (!p) {
-      root.innerHTML = `<div class="empty" style="grid-column:1/-1"><p>We couldn't find that style.</p><a class="btn" href="shop.html">Browse all swimwear</a></div>`;
+      root.innerHTML = `<div class="empty"><p>We couldn't find that style.</p><a class="btn" href="shop.html">Browse all swimwear</a></div>`;
       return;
     }
     let v = variant(p, params.get('colour'));
@@ -237,7 +244,7 @@
       <figure class="pdp-media"><img data-main width="1000" height="1000" alt=""></figure>
       <div>
         <p class="crumbs"><a href="shop.html">Shop</a> / <a href="shop.html?type=${p.type}">${PLURAL[p.type]}</a></p>
-        <h1 class="display">${esc(p.name)}</h1>
+        <h1 class="heading">${esc(p.name)}</h1>
         <p class="pdp-price">${money(p.price)}</p>
         <form data-add novalidate>
           <fieldset class="field"><legend>Colour <span data-colour-name></span></legend>
